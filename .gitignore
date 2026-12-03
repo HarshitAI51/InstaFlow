@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Database & Runtime
+data/instaflow.db
+data/instaflow.db-shm
+data/instaflow.db-wal
+data/cache/
+data/temp/
+*.sqlite3
+
+# Environment Variables & Secrets
+.env
+.env.local
+token.json
+credentials.json
+client_secret*.json
+
+# Logs
+logs/
+*.log
+
+# Node & Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+.eslintcache
+
+# OS
+.DS_Store
+Thumbs.db
