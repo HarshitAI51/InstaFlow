@@ -1,32 +1,35 @@
-"""Main FastAPI application entry point."""
+"""Main FastAPI application entry point with APScheduler lifecycle."""
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.core.config import settings
-from app.core.logging import logger
-from app.core.exceptions import InstaFlowException
-from app.database.session import init_db
 from app.api.api_router import api_router
+from app.core.config import settings
+from app.core.exceptions import InstaFlowException
+from app.core.logging import logger
+from app.database.session import init_db
+from app.services.scheduler_service import scheduler_service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Lifecycle event handler for startup and shutdown operations."""
+    """Lifecycle handler: initialize SQLite schema, crash-recover, and start APScheduler."""
     logger.info(f"Starting {settings.APP_NAME} in {settings.APP_ENV} mode...")
     init_db()
-    logger.info("Database schemas initialized successfully")
+    scheduler_service.startup()
+    logger.info("Database schemas and APScheduler initialized successfully")
     yield
+    scheduler_service.shutdown()
     logger.info(f"Shutting down {settings.APP_NAME}...")
 
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Open-source, self-hosted Instagram Reel bulk publisher.",
-    version="0.1.0",
+    description="Open-source, self-hosted multi-account Instagram Reel bulk publisher.",
+    version="0.2.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.DEBUG else None,
     redoc_url=None,
@@ -46,7 +49,7 @@ app.add_middleware(
 async def instaflow_exception_handler(request: Request, exc: InstaFlowException):
     return JSONResponse(
         status_code=exc.status_code,
-        content={"error": exc.message, "status_code": exc.status_code}
+        content={"error": exc.message, "status_code": exc.status_code},
     )
 
 
@@ -61,7 +64,9 @@ def health_check():
         "status": "healthy",
         "app": settings.APP_NAME,
         "environment": settings.APP_ENV,
-        "database": "connected"
+        "database": "connected",
+        "r2_configured": settings.is_r2_configured,
+        "scheduler_running": scheduler_service.scheduler.running,
     }
 
 

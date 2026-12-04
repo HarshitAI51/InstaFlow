@@ -1,9 +1,12 @@
 import React from 'react';
-import { Play, Pause, RotateCw, CheckCircle2, AlertTriangle, X } from 'lucide-react';
+import { Play, Pause, RotateCw, CheckCircle2, AlertTriangle, X, Users } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
 export default function Header({ title, subtitle }) {
   const {
+    accounts,
+    selectedAccountId,
+    setSelectedAccountId,
     stats,
     actionLoading,
     banner,
@@ -43,13 +46,33 @@ export default function Header({ title, subtitle }) {
 
   return (
     <div className="shrink-0">
-      <header className="h-16 px-8 border-b border-slate-800/80 bg-dark-900/60 backdrop-blur flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold text-white tracking-tight">{title}</h1>
-          {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+      <header className="h-16 px-8 border-b border-slate-800/80 bg-dark-900/60 backdrop-blur flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold text-white tracking-tight truncate">{title}</h1>
+          {subtitle && <p className="text-xs text-slate-400 truncate">{subtitle}</p>}
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Multi-Account Selector */}
+          <div className="flex items-center gap-2 bg-dark-850 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+            <Users className="w-3.5 h-3.5 text-brand-400 shrink-0" />
+            <select
+              value={selectedAccountId ?? ''}
+              onChange={(e) => setSelectedAccountId(e.target.value ? Number(e.target.value) : null)}
+              className="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer pr-2"
+              aria-label="Select Instagram Account"
+            >
+              <option value="" className="bg-dark-900">
+                All Accounts ({accounts.length})
+              </option>
+              {accounts.map((acc) => (
+                <option key={acc.id} value={acc.id} className="bg-dark-900">
+                  @{acc.account_name} ({acc.is_paused ? 'PAUSED' : acc.connection_status})
+                </option>
+              ))}
+            </select>
+          </div>
+
           {getStatusBadge()}
 
           <div className="flex items-center gap-2">

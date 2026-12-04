@@ -1,7 +1,9 @@
 """Domain exceptions for InstaFlow."""
 
+
 class InstaFlowException(Exception):
     """Base exception for all domain errors."""
+
     def __init__(self, message: str, status_code: int = 400):
         super().__init__(message)
         self.message = message
@@ -11,6 +13,11 @@ class InstaFlowException(Exception):
 class VideoNotFoundError(InstaFlowException):
     def __init__(self, identifier: str):
         super().__init__(f"Video source not found: {identifier}", status_code=404)
+
+
+class MediaValidationError(InstaFlowException):
+    def __init__(self, reason: str):
+        super().__init__(f"Media validation failed: {reason}", status_code=422)
 
 
 class InvalidCSVFormatError(InstaFlowException):
@@ -23,6 +30,12 @@ class StorageError(InstaFlowException):
         super().__init__(f"Media storage failure: {reason}", status_code=502)
 
 
-class InstagramPublishError(InstaFlowException):
+class InstagramAuthError(InstaFlowException):
     def __init__(self, reason: str):
+        super().__init__(f"Instagram authentication error: {reason}", status_code=401)
+
+
+class InstagramPublishError(InstaFlowException):
+    def __init__(self, reason: str, uncertain: bool = False):
         super().__init__(f"Instagram publishing failed: {reason}", status_code=502)
+        self.uncertain = uncertain

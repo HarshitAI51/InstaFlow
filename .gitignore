@@ -24,10 +24,11 @@ wheels/
 .installed.cfg
 *.egg
 
-# Database & Runtime
+# Database, Keys & Runtime
 data/instaflow.db
 data/instaflow.db-shm
 data/instaflow.db-wal
+data/.instaflow_key
 data/cache/
 data/temp/
 *.sqlite3
